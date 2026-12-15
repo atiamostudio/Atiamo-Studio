@@ -1,6 +1,56 @@
 'use strict';
 
 // =========================================================
+// -1. DARK MODE TOGGLE & PERSISTENCE
+// =========================================================
+const THEME_STORAGE_KEY = 'atiamo-theme';
+const themeToggleBtn = document.getElementById('theme-toggle');
+const themeColorMeta = document.getElementById('theme-color-meta');
+let themeTransitionTimer;
+
+function getCurrentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
+function applyTheme(theme, animate = false) {
+    const isDark = theme === 'dark';
+
+    if (animate) {
+        document.documentElement.classList.add('theme-transitioning');
+        clearTimeout(themeTransitionTimer);
+        themeTransitionTimer = setTimeout(() => {
+            document.documentElement.classList.remove('theme-transitioning');
+        }, 380);
+    }
+
+    document.documentElement.setAttribute('data-theme', theme);
+
+    if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', isDark ? '#09090b' : '#f4f4f5');
+    }
+
+    if (themeToggleBtn) {
+        themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+        themeToggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        themeToggleBtn.setAttribute('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+    }
+
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch (e) {}
+}
+
+// Sync toggle button ARIA state on initial load
+applyTheme(getCurrentTheme(), false);
+
+if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+        const nextTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme, true);
+    });
+}
+
+// =========================================================
 // 0. CACHED LAYOUT METRICS (Eliminates Per-Frame Reflows)
 // =========================================================
 const topBar = document.querySelector('.top-bar');
@@ -384,7 +434,7 @@ const interactiveRects = new WeakMap();
 
 function invalidateRectsOnScroll() {
     // Clearing cached rects on scroll guarantees fresh bounds on next pointer move
-    document.querySelectorAll('article, .btn-outline, .top-badge').forEach((el) => {
+    document.querySelectorAll('article, .btn-outline, .top-badge, .theme-toggle').forEach((el) => {
         interactiveRects.delete(el);
     });
 }
@@ -443,8 +493,8 @@ document.querySelectorAll('article').forEach((card) => {
     }, { passive: true });
 });
 
-// Subtle magnetic pull on primary buttons and status badge
-document.querySelectorAll('.btn-outline, .top-badge').forEach((el) => {
+// Subtle magnetic pull on primary buttons, status badge and theme toggle
+document.querySelectorAll('.btn-outline, .top-badge, .theme-toggle').forEach((el) => {
     let rafPending = false;
     let pointerX = 0;
     let pointerY = 0;
