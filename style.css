@@ -76,6 +76,10 @@
     --cursor-glow-3: rgba(254, 249, 195, 0.08);
     --card-spotlight: rgba(254, 240, 138, 0.44);
     --bg-email-mobile: rgba(255, 255, 255, 0.92);
+    --bg-tooltip: rgba(255, 255, 255, 0.78);
+    --border-tooltip: rgba(253, 224, 71, 0.85);
+    --highlight-tooltip: rgba(255, 255, 255, 0.8);
+    --shadow-tooltip: 0 12px 28px -6px rgba(0, 0, 0, 0.12), 0 4px 14px -2px rgba(253, 224, 71, 0.35);
 
     /* Responsive Layout Tokens */
     --container-max: 1060px;
@@ -154,6 +158,10 @@ html[data-theme="dark"] {
     --cursor-glow-3: rgba(250, 204, 21, 0.03);
     --card-spotlight: rgba(250, 204, 21, 0.14);
     --bg-email-mobile: rgba(22, 22, 26, 0.92);
+    --bg-tooltip: rgba(22, 22, 26, 0.82);
+    --border-tooltip: rgba(253, 224, 71, 0.45);
+    --highlight-tooltip: rgba(255, 255, 255, 0.1);
+    --shadow-tooltip: 0 14px 30px -6px rgba(0, 0, 0, 0.65), 0 4px 16px -2px rgba(250, 204, 21, 0.16);
 }
 
 /* Smooth theme transition on manual switch */
@@ -163,6 +171,7 @@ html.theme-transitioning .top-badge,
 html.theme-transitioning .lang-toggle,
 html.theme-transitioning .lang-switch-thumb,
 html.theme-transitioning .theme-toggle,
+html.theme-transitioning .control-tooltip,
 html.theme-transitioning .bottom-nav,
 html.theme-transitioning .nav-sliding-pill,
 html.theme-transitioning .section-header-box,
@@ -687,6 +696,7 @@ html[lang="fa"] .thumb-fa,
 
 /* Dark Mode Toggle Switch */
 .theme-toggle {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -706,6 +716,70 @@ html[lang="fa"] .thumb-fa,
         transform 0.28s var(--ease-smooth),
         box-shadow 0.3s var(--ease-smooth);
     will-change: transform;
+}
+
+/* Glassmorphic Header Control Tooltips (Language & Theme Toggles) */
+.control-tooltip {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    z-index: 120;
+    padding: 0.42rem 0.78rem;
+    border-radius: 10px;
+    background-color: var(--bg-tooltip);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid var(--border-tooltip);
+    box-shadow:
+        inset 0 1px 0 var(--highlight-tooltip),
+        var(--shadow-tooltip);
+    color: var(--text-primary);
+    font-family: 'Ubuntu', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(-50%, -6px, 0) scale(0.92);
+    transition:
+        opacity 0.25s var(--ease-smooth),
+        transform 0.38s var(--ease-spring),
+        visibility 0.25s,
+        background-color 0.3s var(--ease-smooth),
+        border-color 0.3s var(--ease-smooth),
+        color 0.3s var(--ease-smooth);
+    will-change: transform, opacity;
+}
+
+.control-tooltip[dir="rtl"] {
+    font-family: 'Vazirmatn', 'Ubuntu', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.control-tooltip::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    background-color: var(--bg-tooltip);
+    border-top: 1px solid var(--border-tooltip);
+    border-left: 1px solid var(--border-tooltip);
+    transform: translateX(-50%) rotate(45deg);
+    transition:
+        background-color 0.3s var(--ease-smooth),
+        border-color 0.3s var(--ease-smooth);
+}
+
+.lang-toggle:focus-visible .control-tooltip,
+.theme-toggle:focus-visible .control-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(-50%, 0, 0) scale(1);
 }
 
 .theme-toggle:active {
@@ -776,12 +850,33 @@ html[data-theme="dark"] .icon-sun {
 
 .brand-logo {
     flex-shrink: 0;
-    font-size: clamp(1.12rem, 2vw, 1.35rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: var(--text-primary);
-    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
     transition: opacity 0.3s var(--ease-smooth), transform 0.35s var(--ease-spring);
+}
+
+.brand-logo-img {
+    display: block;
+    height: clamp(18px, 1.6vw, 22px);
+    width: auto;
+    max-width: 120px;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.brand-logo-img.logo-dark {
+    display: none;
+}
+
+html[data-theme="dark"] .brand-logo-img.logo-light {
+    display: none;
+}
+
+html[data-theme="dark"] .brand-logo-img.logo-dark {
+    display: block;
 }
 
 /* Bottom Navigation with Sliding Active Pill */
@@ -1493,6 +1588,13 @@ footer {
         box-shadow: 0 8px 20px -6px var(--lemon-shadow);
     }
 
+    .lang-toggle:hover .control-tooltip,
+    .theme-toggle:hover .control-tooltip {
+        opacity: 1;
+        visibility: visible;
+        transform: translate3d(-50%, 0, 0) scale(1);
+    }
+
     .brand-logo:hover {
         opacity: 0.75;
         transform: translate3d(0, -1px, 0);
@@ -1678,6 +1780,11 @@ footer {
         height: 34px;
     }
 
+    .brand-logo-img {
+        height: 19px;
+        max-width: 110px;
+    }
+
     .service-card,
     .works-grid {
         grid-template-columns: 1fr;
@@ -1754,8 +1861,9 @@ footer {
         border-radius: 9px;
     }
 
-    .brand-logo {
-        font-size: 1.05rem;
+    .brand-logo-img {
+        height: 17px;
+        max-width: 95px;
     }
 
     .section-header-box {
@@ -1817,6 +1925,11 @@ footer {
     .theme-toggle {
         width: 30px;
         height: 30px;
+    }
+
+    .brand-logo-img {
+        height: 16px;
+        max-width: 90px;
     }
 
     .bottom-nav {

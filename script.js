@@ -20,7 +20,7 @@ const TRANSLATIONS = {
         brandLogo: 'Atiamo Studio',
 
         langBtnText: 'FA',
-        langBtnAria: 'تغییر زبان به فارسی',
+        langBtnAria: 'تغییر به فارسی',
         langBtnTitle: 'تغییر به فارسی',
 
         themeToDarkAria: 'Switch to dark mode',
@@ -161,8 +161,8 @@ const TRANSLATIONS = {
         brandLogo: 'استودیو آتیامو',
 
         langBtnText: 'EN',
-        langBtnAria: 'Switch language to English',
-        langBtnTitle: 'Switch to English',
+        langBtnAria: 'Change to English',
+        langBtnTitle: 'Change to English',
 
         themeToDarkAria: 'تغییر به حالت تیره',
         themeToDarkTitle: 'تغییر به حالت تیره',
@@ -302,11 +302,21 @@ function t(key) {
 
 function syncThemeToggleAria() {
     const toggleBtn = document.getElementById('theme-toggle');
+    const tooltipEl = document.getElementById('theme-tooltip');
     if (!toggleBtn) return;
+
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const isRtl = getCurrentLang() === 'fa';
+    const tooltipText = isDark ? t('themeToLightTitle') : t('themeToDarkTitle');
+
     toggleBtn.setAttribute('aria-pressed', String(isDark));
     toggleBtn.setAttribute('aria-label', isDark ? t('themeToLightAria') : t('themeToDarkAria'));
-    toggleBtn.setAttribute('title', isDark ? t('themeToLightTitle') : t('themeToDarkTitle'));
+    toggleBtn.removeAttribute('title');
+
+    if (tooltipEl) {
+        tooltipEl.textContent = tooltipText;
+        tooltipEl.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+    }
 }
 
 function applyLanguage(lang) {
@@ -376,7 +386,12 @@ function applyLanguage(lang) {
         langToggleBtn.setAttribute('aria-checked', isRtl ? 'true' : 'false');
         langToggleBtn.classList.toggle('is-fa', isRtl);
         langToggleBtn.setAttribute('aria-label', dict.langBtnAria);
-        langToggleBtn.setAttribute('title', dict.langBtnTitle);
+        langToggleBtn.removeAttribute('title');
+    }
+    const langTooltipEl = document.getElementById('lang-tooltip');
+    if (langTooltipEl) {
+        langTooltipEl.textContent = dict.langBtnTitle;
+        langTooltipEl.setAttribute('dir', isRtl ? 'ltr' : 'rtl');
     }
 
     syncThemeToggleAria();

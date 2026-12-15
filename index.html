@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#f4f4f5" id="theme-color-meta">
+    <link rel="icon" type="image/svg+xml" href="images/atiamotab.svg">
     <title>Atiamo Studio — UI/UX Designer &amp; WordPress Web Developer (Netherlands)</title>
     <meta name="description" id="meta-description" content="Portfolio of Atiamo Studio — UI/UX Designer, WordPress &amp; Front-End Web Developer (HTML, CSS, JS), and Brand Identity Designer working with teams and clients in the Netherlands and Iran.">
     <meta name="robots" content="index, follow">
@@ -37,7 +38,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -52,7 +53,7 @@
             <span class="badge-text-short" data-i18n="badgeShort">Open to Work • NL &amp; IR</span>
         </div>
         <div class="top-bar-right">
-            <button type="button" id="lang-toggle" class="lang-toggle lang-switch" role="switch" aria-checked="false" dir="ltr" aria-label="تغییر زبان به فارسی" title="فارسی / English">
+            <button type="button" id="lang-toggle" class="lang-toggle lang-switch" role="switch" aria-checked="false" dir="ltr" data-i18n-aria="langBtnAria" aria-label="تغییر به فارسی">
                 <span class="lang-switch-track" aria-hidden="true">
                     <span class="lang-switch-opt lang-opt-en">EN</span>
                     <span class="lang-switch-opt lang-opt-fa">FA</span>
@@ -61,8 +62,9 @@
                         <span class="thumb-text thumb-fa">FA</span>
                     </span>
                 </span>
+                <span class="control-tooltip lang-tooltip" id="lang-tooltip" dir="rtl" data-i18n="langBtnTitle" aria-hidden="true">تغییر به فارسی</span>
             </button>
-            <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle Dark Mode">
+            <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark mode" aria-pressed="false">
                 <span class="theme-icon-wrap" aria-hidden="true">
                     <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
@@ -75,8 +77,12 @@
                         <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
                     </svg>
                 </span>
+                <span class="control-tooltip theme-tooltip" id="theme-tooltip" dir="ltr" aria-hidden="true">Switch to Dark Mode</span>
             </button>
-            <a href="#hero" class="brand-logo" data-i18n="brandLogo">Atiamo Studio</a>
+            <a href="#hero" class="brand-logo" data-i18n-aria="brandLogo" aria-label="Atiamo Studio">
+                <img src="images/atiamob.svg" data-i18n-alt="brandLogo" alt="Atiamo Studio" class="brand-logo-img logo-light" decoding="async">
+                <img src="images/atiamow.svg" data-i18n-alt="brandLogo" alt="Atiamo Studio" class="brand-logo-img logo-dark" decoding="async">
+            </a>
         </div>
     </header>
 
@@ -458,6 +464,6 @@
         <p data-i18n-html="footerCopyright">&copy; 2026 Atiamo Studio. All rights reserved.</p>
     </footer>
 
-    <script src="script.js?v=6" defer></script>
+    <script src="script.js?v=7" defer></script>
 </body>
 </html>
