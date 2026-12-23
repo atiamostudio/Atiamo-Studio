@@ -1,11 +1,10 @@
 'use strict';
 
 // =========================================================
-// -2. BILINGUAL (EN / FA) TRANSLATIONS & RTL MANAGEMENT
+// 1. BILINGUAL (EN / FA) TRANSLATIONS & RTL MANAGEMENT
 // =========================================================
 const LANG_STORAGE_KEY = 'atiamo-lang';
-const langToggleBtn = document.getElementById('lang-toggle');
-const langLabelEl = document.getElementById('lang-label');
+const THEME_STORAGE_KEY = 'atiamo-theme';
 
 const TRANSLATIONS = {
     en: {
@@ -19,7 +18,6 @@ const TRANSLATIONS = {
         badgeShort: 'Open to Work • NL & IR',
         brandLogo: 'Atiamo Studio',
 
-        langBtnText: 'FA',
         langBtnAria: 'تغییر به فارسی',
         langBtnTitle: 'تغییر به فارسی',
 
@@ -160,7 +158,6 @@ const TRANSLATIONS = {
         badgeShort: 'آماده همکاری • هلند و ایران',
         brandLogo: 'استودیو آتیامو',
 
-        langBtnText: 'EN',
         langBtnAria: 'Change to English',
         langBtnTitle: 'Change to English',
 
@@ -291,8 +288,43 @@ const TRANSLATIONS = {
     }
 };
 
+// Cached DOM References
+const langToggleBtn = document.getElementById('lang-toggle');
+const langTooltipEl = document.getElementById('lang-tooltip');
+const themeToggleBtn = document.getElementById('theme-toggle');
+const themeTooltipEl = document.getElementById('theme-tooltip');
+const themeColorMeta = document.getElementById('theme-color-meta');
+const metaDescEl = document.getElementById('meta-description');
+const ogTitleEl = document.getElementById('og-title');
+const ogDescEl = document.getElementById('og-description');
+const topBar = document.querySelector('.top-bar');
+const bottomNav = document.querySelector('.bottom-nav');
+const navItems = Array.from(document.querySelectorAll('.bottom-nav .nav-item'));
+const heroSection = document.getElementById('hero');
+const cursorGlow = document.getElementById('cursor-glow');
+const progressBar = document.getElementById('scroll-progress');
+const sections = Array.from(document.querySelectorAll('main section[id]'));
+const workCards = Array.from(document.querySelectorAll('.work-card'));
+const cards = Array.from(document.querySelectorAll('article'));
+const magneticEls = Array.from(document.querySelectorAll('.btn-outline, .top-badge, .lang-toggle, .theme-toggle'));
+
+const i18nNodes = document.querySelectorAll('[data-i18n]');
+const i18nHtmlNodes = document.querySelectorAll('[data-i18n-html]');
+const i18nAltNodes = document.querySelectorAll('[data-i18n-alt]');
+const i18nPlaceholderNodes = document.querySelectorAll('[data-i18n-placeholder]');
+const i18nAriaNodes = document.querySelectorAll('[data-i18n-aria]');
+
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+let themeTransitionTimer;
+
 function getCurrentLang() {
     return document.documentElement.getAttribute('lang') === 'fa' ? 'fa' : 'en';
+}
+
+function getCurrentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
 function t(key) {
@@ -301,127 +333,18 @@ function t(key) {
 }
 
 function syncThemeToggleAria() {
-    const toggleBtn = document.getElementById('theme-toggle');
-    const tooltipEl = document.getElementById('theme-tooltip');
-    if (!toggleBtn) return;
+    if (!themeToggleBtn) return;
 
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const isDark = getCurrentTheme() === 'dark';
     const isRtl = getCurrentLang() === 'fa';
-    const tooltipText = isDark ? t('themeToLightTitle') : t('themeToDarkTitle');
 
-    toggleBtn.setAttribute('aria-pressed', String(isDark));
-    toggleBtn.setAttribute('aria-label', isDark ? t('themeToLightAria') : t('themeToDarkAria'));
-    toggleBtn.removeAttribute('title');
+    themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+    themeToggleBtn.setAttribute('aria-label', isDark ? t('themeToLightAria') : t('themeToDarkAria'));
 
-    if (tooltipEl) {
-        tooltipEl.textContent = tooltipText;
-        tooltipEl.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+    if (themeTooltipEl) {
+        themeTooltipEl.textContent = isDark ? t('themeToLightTitle') : t('themeToDarkTitle');
+        themeTooltipEl.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
     }
-}
-
-function applyLanguage(lang) {
-    const normalized = lang === 'fa' ? 'fa' : 'en';
-    const isRtl = normalized === 'fa';
-    const dict = TRANSLATIONS[normalized];
-
-    document.documentElement.setAttribute('lang', normalized);
-    document.documentElement.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
-
-    document.title = dict.pageTitle;
-    const metaDesc = document.getElementById('meta-description');
-    if (metaDesc) metaDesc.setAttribute('content', dict.metaDescription);
-    const ogTitle = document.getElementById('og-title');
-    if (ogTitle) ogTitle.setAttribute('content', dict.ogTitle);
-    const ogDesc = document.getElementById('og-description');
-    if (ogDesc) ogDesc.setAttribute('content', dict.ogDescription);
-
-    document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key] !== undefined) {
-            el.textContent = dict[key];
-        }
-    });
-
-    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
-        const key = el.getAttribute('data-i18n-html');
-        if (dict[key] !== undefined) {
-            el.innerHTML = dict[key];
-        }
-    });
-
-    document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
-        const key = el.getAttribute('data-i18n-alt');
-        if (dict[key] !== undefined) {
-            el.setAttribute('alt', dict[key]);
-        }
-    });
-
-    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-        const key = el.getAttribute('data-i18n-placeholder');
-        if (dict[key] !== undefined) {
-            el.setAttribute('data-placeholder', dict[key]);
-        }
-    });
-
-    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
-        const key = el.getAttribute('data-i18n-aria');
-        if (dict[key] !== undefined) {
-            el.setAttribute('aria-label', dict[key]);
-        }
-    });
-
-    // Keep open/closed Case Study button text synchronized with current language
-    document.querySelectorAll('.work-card').forEach((card) => {
-        const toggleLabel = card.querySelector('.case-toggle-btn .toggle-text');
-        if (toggleLabel) {
-            const isOpen = card.classList.contains('is-open');
-            toggleLabel.textContent = isOpen ? dict.hideCase : dict.viewCase;
-        }
-    });
-
-    if (langLabelEl) {
-        langLabelEl.textContent = dict.langBtnText;
-    }
-    if (langToggleBtn) {
-        langToggleBtn.setAttribute('aria-checked', isRtl ? 'true' : 'false');
-        langToggleBtn.classList.toggle('is-fa', isRtl);
-        langToggleBtn.setAttribute('aria-label', dict.langBtnAria);
-        langToggleBtn.removeAttribute('title');
-    }
-    const langTooltipEl = document.getElementById('lang-tooltip');
-    if (langTooltipEl) {
-        langTooltipEl.textContent = dict.langBtnTitle;
-        langTooltipEl.setAttribute('dir', isRtl ? 'ltr' : 'rtl');
-    }
-
-    syncThemeToggleAria();
-
-    try {
-        localStorage.setItem(LANG_STORAGE_KEY, normalized);
-    } catch (e) {}
-
-    // Recalculate layout & sliding bottom-nav pill position after RTL/LTR reflow
-    if (typeof syncLayoutMetrics === 'function') {
-        syncLayoutMetrics();
-        requestAnimationFrame(() => {
-            syncLayoutMetrics();
-            if (typeof scheduleScrollUpdate === 'function') {
-                scheduleScrollUpdate();
-            }
-        });
-    }
-}
-
-// =========================================================
-// -1. DARK MODE TOGGLE & PERSISTENCE
-// =========================================================
-const THEME_STORAGE_KEY = 'atiamo-theme';
-const themeToggleBtn = document.getElementById('theme-toggle');
-const themeColorMeta = document.getElementById('theme-color-meta');
-let themeTransitionTimer;
-
-function getCurrentTheme() {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
 function applyTheme(theme, animate = false) {
@@ -436,7 +359,6 @@ function applyTheme(theme, animate = false) {
     }
 
     document.documentElement.setAttribute('data-theme', theme);
-
     if (themeColorMeta) {
         themeColorMeta.setAttribute('content', isDark ? '#09090b' : '#f4f4f5');
     }
@@ -448,33 +370,86 @@ function applyTheme(theme, animate = false) {
     } catch (e) {}
 }
 
-// Sync toggle button ARIA state on initial load
-applyTheme(getCurrentTheme(), false);
+function applyLanguage(lang) {
+    const normalized = lang === 'fa' ? 'fa' : 'en';
+    const isRtl = normalized === 'fa';
+    const dict = TRANSLATIONS[normalized];
+
+    document.documentElement.setAttribute('lang', normalized);
+    document.documentElement.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
+
+    document.title = dict.pageTitle;
+    if (metaDescEl) metaDescEl.setAttribute('content', dict.metaDescription);
+    if (ogTitleEl) ogTitleEl.setAttribute('content', dict.ogTitle);
+    if (ogDescEl) ogDescEl.setAttribute('content', dict.ogDescription);
+
+    i18nNodes.forEach((el) => {
+        const val = dict[el.dataset.i18n];
+        if (val !== undefined) el.textContent = val;
+    });
+    i18nHtmlNodes.forEach((el) => {
+        const val = dict[el.dataset.i18nHtml];
+        if (val !== undefined) el.innerHTML = val;
+    });
+    i18nAltNodes.forEach((el) => {
+        const val = dict[el.dataset.i18nAlt];
+        if (val !== undefined) el.setAttribute('alt', val);
+    });
+    i18nPlaceholderNodes.forEach((el) => {
+        const val = dict[el.dataset.i18nPlaceholder];
+        if (val !== undefined) el.setAttribute('data-placeholder', val);
+    });
+    i18nAriaNodes.forEach((el) => {
+        const val = dict[el.dataset.i18nAria];
+        if (val !== undefined) el.setAttribute('aria-label', val);
+    });
+
+    workCards.forEach((card) => {
+        const toggleLabel = card.querySelector('.case-toggle-btn .toggle-text');
+        if (toggleLabel) {
+            toggleLabel.textContent = card.classList.contains('is-open') ? dict.hideCase : dict.viewCase;
+        }
+    });
+
+    if (langToggleBtn) {
+        langToggleBtn.setAttribute('aria-checked', String(isRtl));
+        langToggleBtn.classList.toggle('is-fa', isRtl);
+        langToggleBtn.setAttribute('aria-label', dict.langBtnAria);
+    }
+    if (langTooltipEl) {
+        langTooltipEl.textContent = dict.langBtnTitle;
+        langTooltipEl.setAttribute('dir', isRtl ? 'ltr' : 'rtl');
+    }
+
+    syncThemeToggleAria();
+
+    try {
+        localStorage.setItem(LANG_STORAGE_KEY, normalized);
+    } catch (e) {}
+
+    syncLayoutMetrics();
+    requestAnimationFrame(() => {
+        syncLayoutMetrics();
+        scheduleScrollUpdate();
+    });
+}
 
 if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
-        const nextTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
-        applyTheme(nextTheme, true);
+        applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark', true);
     });
 }
 
 if (langToggleBtn) {
     langToggleBtn.addEventListener('click', () => {
-        const nextLang = getCurrentLang() === 'fa' ? 'en' : 'fa';
-        applyLanguage(nextLang);
+        applyLanguage(getCurrentLang() === 'fa' ? 'en' : 'fa');
     });
 }
 
 // =========================================================
-// 0. CACHED LAYOUT METRICS (Eliminates Per-Frame Reflows)
+// 2. CACHED LAYOUT METRICS & SLIDING NAV PILL
 // =========================================================
-const topBar = document.querySelector('.top-bar');
-const bottomNav = document.querySelector('.bottom-nav');
-const heroSection = document.getElementById('hero');
-const sections = Array.from(document.querySelectorAll('main section[id]'));
-
 const layout = {
-    winWidth: window.innerWidth,
     winHeight: window.innerHeight,
     docHeight: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
     headerHeight: topBar ? topBar.offsetHeight : 72,
@@ -483,8 +458,15 @@ const layout = {
     sectionOffsets: []
 };
 
+let navPill = null;
+if (bottomNav) {
+    navPill = document.createElement('span');
+    navPill.className = 'nav-sliding-pill';
+    navPill.setAttribute('aria-hidden', 'true');
+    bottomNav.prepend(navPill);
+}
+
 function refreshLayoutCache() {
-    layout.winWidth = window.innerWidth;
     layout.winHeight = window.innerHeight;
     layout.docHeight = Math.max(0, document.documentElement.scrollHeight - layout.winHeight);
     layout.headerHeight = topBar ? topBar.offsetHeight : 72;
@@ -495,13 +477,44 @@ function refreshLayoutCache() {
     }
 
     layout.sectionOffsets = sections.map((section) => ({
-        id: section.getAttribute('id'),
+        id: section.id,
         top: section.offsetTop
     }));
 }
 
+function positionNavPill(activeItem) {
+    if (!navPill || !activeItem) return;
+    navPill.style.width = `${activeItem.offsetWidth}px`;
+    navPill.style.height = `${activeItem.offsetHeight}px`;
+    navPill.style.transform = `translate3d(${activeItem.offsetLeft}px, ${activeItem.offsetTop}px, 0)`;
+    navPill.style.opacity = '1';
+}
+
+function syncLayoutMetrics() {
+    refreshLayoutCache();
+    if (topBar) {
+        document.documentElement.style.setProperty('--header-h', `${layout.headerHeight}px`);
+    }
+    if (bottomNav) {
+        document.documentElement.style.setProperty('--bottom-nav-h', `${bottomNav.offsetHeight}px`);
+        const activeNav = bottomNav.querySelector('.nav-item.active');
+        if (activeNav) positionNavPill(activeNav);
+    }
+}
+
+if ('ResizeObserver' in window) {
+    const layoutObserver = new ResizeObserver(syncLayoutMetrics);
+    if (topBar) layoutObserver.observe(topBar);
+    if (bottomNav) layoutObserver.observe(bottomNav);
+    if (document.body) layoutObserver.observe(document.body);
+}
+
+window.addEventListener('resize', syncLayoutMetrics, { passive: true });
+window.addEventListener('orientationchange', () => setTimeout(syncLayoutMetrics, 120), { passive: true });
+window.addEventListener('load', syncLayoutMetrics, { passive: true });
+
 // =========================================================
-// 1. COPY EMAIL FUNCTIONALITY (With In-App Browser Fallback)
+// 3. COPY EMAIL FUNCTIONALITY (With In-App Browser Fallback)
 // =========================================================
 const copyBtn = document.getElementById('copy-email-btn');
 const emailText = document.getElementById('email-text');
@@ -532,8 +545,7 @@ function copyToClipboard(text) {
 
 if (copyBtn && emailText) {
     copyBtn.addEventListener('click', () => {
-        const email = emailText.textContent.trim();
-        copyToClipboard(email).then(() => {
+        copyToClipboard(emailText.textContent.trim()).then(() => {
             copyBtn.classList.add('copied');
             clearTimeout(copyTimeout);
             copyTimeout = setTimeout(() => {
@@ -544,9 +556,9 @@ if (copyBtn && emailText) {
 }
 
 // =========================================================
-// 2. CASE STUDY DROPDOWN / DROPUP ACCORDION
+// 4. CASE STUDY DROPDOWN / DROPUP ACCORDION
 // =========================================================
-document.querySelectorAll('.work-card').forEach((card) => {
+workCards.forEach((card) => {
     const toggleBtn = card.querySelector('.case-toggle-btn');
     const closeBtn = card.querySelector('.case-close-btn');
     const dropdown = card.querySelector('.case-dropdown');
@@ -563,7 +575,6 @@ document.querySelectorAll('.work-card').forEach((card) => {
             toggleLabel.textContent = isOpen ? t('hideCase') : t('viewCase');
         }
 
-        // Refresh cached document/section heights after accordion animation settles
         clearTimeout(card._layoutSyncTimer);
         card._layoutSyncTimer = setTimeout(() => {
             refreshLayoutCache();
@@ -572,8 +583,7 @@ document.querySelectorAll('.work-card').forEach((card) => {
     }
 
     toggleBtn.addEventListener('click', () => {
-        const willOpen = !card.classList.contains('is-open');
-        setCaseState(willOpen);
+        setCaseState(!card.classList.contains('is-open'));
     });
 
     if (closeBtn) {
@@ -583,193 +593,16 @@ document.querySelectorAll('.work-card').forEach((card) => {
             const cardTop = card.getBoundingClientRect().top;
             const headerOffset = layout.headerHeight + 20;
             if (cardTop < headerOffset) {
-                const destination = window.scrollY + cardTop - headerOffset;
-                scrollToPosition(destination);
+                window.scrollTo(0, window.scrollY + cardTop - headerOffset);
             }
         });
     }
 });
 
 // =========================================================
-// 3. DYNAMIC LAYOUT MEASUREMENT & SLIDING NAV PILL
-// =========================================================
-let navPill = null;
-
-if (bottomNav) {
-    navPill = document.createElement('span');
-    navPill.className = 'nav-sliding-pill';
-    navPill.setAttribute('aria-hidden', 'true');
-    bottomNav.prepend(navPill);
-}
-
-function positionNavPill(activeItem) {
-    if (!navPill || !bottomNav || !activeItem) return;
-    navPill.style.width = `${activeItem.offsetWidth}px`;
-    navPill.style.height = `${activeItem.offsetHeight}px`;
-    navPill.style.transform = `translate3d(${activeItem.offsetLeft}px, ${activeItem.offsetTop}px, 0)`;
-    navPill.style.opacity = '1';
-}
-
-function syncLayoutMetrics() {
-    refreshLayoutCache();
-    if (topBar) {
-        document.documentElement.style.setProperty('--header-h', `${layout.headerHeight}px`);
-    }
-    if (bottomNav) {
-        document.documentElement.style.setProperty('--bottom-nav-h', `${bottomNav.offsetHeight}px`);
-        const activeNav = bottomNav.querySelector('.nav-item.active');
-        if (activeNav) positionNavPill(activeNav);
-    }
-}
-
-if ('ResizeObserver' in window) {
-    const layoutObserver = new ResizeObserver(syncLayoutMetrics);
-    if (topBar) layoutObserver.observe(topBar);
-    if (bottomNav) layoutObserver.observe(bottomNav);
-    if (document.body) layoutObserver.observe(document.body);
-}
-
-window.addEventListener('resize', syncLayoutMetrics, { passive: true });
-window.addEventListener('orientationchange', () => {
-    setTimeout(syncLayoutMetrics, 120);
-}, { passive: true });
-window.addEventListener('load', syncLayoutMetrics, { passive: true });
-
-// Apply initial language (from localStorage or <html lang>) and sync layout
-applyLanguage(getCurrentLang());
-
-// =========================================================
-// 4. ON-DEMAND SMOOTH INERTIA SCROLLING (Zero Idle CPU)
-// =========================================================
-const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
-
-const SCROLL_SPEED = 0.85;
-const SCROLL_SMOOTHNESS = 0.105;
-
-let targetScroll = window.scrollY;
-let currentScroll = window.scrollY;
-let lastProgrammaticY = null;
-let scrollRafId = null;
-
-function shouldUseInertiaScroll() {
-    return !reducedMotionQuery.matches && finePointerQuery.matches;
-}
-
-function startSmoothScrollLoop() {
-    if (scrollRafId !== null) return;
-    scrollRafId = requestAnimationFrame(stepSmoothScroll);
-}
-
-function stepSmoothScroll() {
-    if (!shouldUseInertiaScroll()) {
-        scrollRafId = null;
-        return;
-    }
-
-    targetScroll = Math.max(0, Math.min(targetScroll, layout.docHeight));
-    const diff = targetScroll - currentScroll;
-
-    if (Math.abs(diff) > 0.35) {
-        currentScroll += diff * SCROLL_SMOOTHNESS;
-        lastProgrammaticY = Math.round(currentScroll);
-        window.scrollTo(0, currentScroll);
-        scrollRafId = requestAnimationFrame(stepSmoothScroll);
-    } else {
-        currentScroll = targetScroll;
-        window.scrollTo(0, currentScroll);
-        lastProgrammaticY = null;
-        scrollRafId = null;
-    }
-}
-
-function scrollToPosition(destination) {
-    targetScroll = Math.max(0, Math.min(destination, layout.docHeight));
-    if (shouldUseInertiaScroll()) {
-        startSmoothScrollLoop();
-    } else {
-        window.scrollTo({
-            top: targetScroll,
-            behavior: reducedMotionQuery.matches ? 'auto' : 'smooth'
-        });
-    }
-}
-
-window.addEventListener('wheel', (e) => {
-    if (!shouldUseInertiaScroll() || e.ctrlKey) return;
-    e.preventDefault();
-
-    let delta = e.deltaY;
-    if (e.deltaMode === 1) delta *= 40;
-    else if (e.deltaMode === 2) delta *= layout.winHeight;
-
-    targetScroll += delta * SCROLL_SPEED;
-    targetScroll = Math.max(0, Math.min(targetScroll, layout.docHeight));
-    startSmoothScrollLoop();
-}, { passive: false });
-
-window.addEventListener('keydown', (e) => {
-    if (!shouldUseInertiaScroll()) return;
-    const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
-
-    const step = 140;
-    const pageStep = layout.winHeight * 0.85;
-    let handled = true;
-
-    switch (e.key) {
-        case 'ArrowDown':
-            targetScroll += step;
-            break;
-        case 'ArrowUp':
-            targetScroll -= step;
-            break;
-        case 'PageDown':
-        case ' ':
-            targetScroll += e.shiftKey ? -pageStep : pageStep;
-            break;
-        case 'PageUp':
-            targetScroll -= pageStep;
-            break;
-        case 'Home':
-            targetScroll = 0;
-            break;
-        case 'End':
-            targetScroll = layout.docHeight;
-            break;
-        default:
-            handled = false;
-    }
-
-    if (handled) {
-        e.preventDefault();
-        targetScroll = Math.max(0, Math.min(targetScroll, layout.docHeight));
-        startSmoothScrollLoop();
-    }
-});
-
-// Anchor Navigation
-document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener('click', (e) => {
-        const targetId = anchor.getAttribute('href');
-        if (!targetId || targetId === '#') return;
-
-        const targetSection = layout.sectionOffsets.find((s) => `#${s.id}` === targetId);
-        const targetEl = document.querySelector(targetId);
-        if (targetEl) {
-            e.preventDefault();
-            const dynamicHeaderHeight = layout.headerHeight + 12;
-            const headerOffset = targetId === '#hero' ? 0 : dynamicHeaderHeight;
-            const sectionTop = targetSection ? targetSection.top : (targetEl.getBoundingClientRect().top + window.scrollY);
-            scrollToPosition(sectionTop - headerOffset);
-        }
-    });
-});
-
-// =========================================================
 // 5. HERO-ONLY DELAYED CURSOR SPOTLIGHT (Zero-Reflow RAF)
 // =========================================================
-const cursorGlow = document.getElementById('cursor-glow');
+let updateHeroGlowOnScroll = null;
 
 if (heroSection && cursorGlow) {
     let targetX = layout.heroWidth * 0.5;
@@ -811,7 +644,6 @@ if (heroSection && cursorGlow) {
             return;
         }
 
-        // Compute hero-relative coordinates using cached hero height + scrollY (no reflow)
         const docY = clientY + scrollY;
         const isInsideHero = docY >= 0 && docY <= layout.heroHeight && clientX >= 0 && clientX <= layout.heroWidth;
 
@@ -837,7 +669,7 @@ if (heroSection && cursorGlow) {
         cursorGlow.classList.remove('is-active');
     });
 
-    window._updateHeroGlowOnScroll = (scrollY) => {
+    updateHeroGlowOnScroll = (scrollY) => {
         if (lastClientX !== null && lastClientY !== null) {
             updateHeroGlowPosition(lastClientX, lastClientY, scrollY);
         }
@@ -847,14 +679,7 @@ if (heroSection && cursorGlow) {
 // =========================================================
 // 6. CARD SPOTLIGHT, SUBTLE 3D TILT & MAGNETIC BUTTONS (RAF)
 // =========================================================
-const interactiveRects = new WeakMap();
-
-function invalidateRectsOnScroll() {
-    // Clearing cached rects on scroll guarantees fresh bounds on next pointer move
-    document.querySelectorAll('article, .btn-outline, .top-badge, .lang-toggle, .theme-toggle').forEach((el) => {
-        interactiveRects.delete(el);
-    });
-}
+let interactiveRects = new WeakMap();
 
 function getCachedRect(el) {
     let rect = interactiveRects.get(el);
@@ -865,7 +690,7 @@ function getCachedRect(el) {
     return rect;
 }
 
-document.querySelectorAll('article').forEach((card) => {
+cards.forEach((card) => {
     const maxTilt = card.classList.contains('service-card') ? 1.1 : 1.7;
     let rafPending = false;
     let pointerX = 0;
@@ -890,12 +715,11 @@ document.querySelectorAll('article').forEach((card) => {
 
                 const x = pointerX - rect.left;
                 const y = pointerY - rect.top;
+                const normX = (x / rect.width) - 0.5;
+                const normY = (y / rect.height) - 0.5;
 
                 card.style.setProperty('--card-x', `${x.toFixed(1)}px`);
                 card.style.setProperty('--card-y', `${y.toFixed(1)}px`);
-
-                const normX = (x / rect.width) - 0.5;
-                const normY = (y / rect.height) - 0.5;
                 card.style.setProperty('--tilt-x', `${(-normY * maxTilt).toFixed(2)}deg`);
                 card.style.setProperty('--tilt-y', `${(normX * maxTilt).toFixed(2)}deg`);
             });
@@ -910,8 +734,7 @@ document.querySelectorAll('article').forEach((card) => {
     }, { passive: true });
 });
 
-// Subtle magnetic pull on primary buttons, status badge, language toggle and theme toggle
-document.querySelectorAll('.btn-outline, .top-badge, .lang-toggle, .theme-toggle').forEach((el) => {
+magneticEls.forEach((el) => {
     let rafPending = false;
     let pointerX = 0;
     let pointerY = 0;
@@ -950,65 +773,8 @@ document.querySelectorAll('.btn-outline, .top-badge, .lang-toggle, .theme-toggle
 });
 
 // =========================================================
-// 7. BIDIRECTIONAL SCROLL REVEAL
+// 7. SCROLL PROGRESS & NAVIGATION SCROLL SPY
 // =========================================================
-const revealElements = document.querySelectorAll('.reveal');
-
-document.querySelectorAll('.services-stack .reveal, .works-grid .reveal').forEach((card, index) => {
-    const delay = `${index * 95}ms`;
-    card.dataset.staggerDelay = delay;
-    card.style.setProperty('--reveal-delay', delay);
-});
-
-document.querySelectorAll('.skills-list li').forEach((skill, index) => {
-    const delay = `${index * 45}ms`;
-    skill.dataset.staggerDelay = delay;
-    skill.style.transitionDelay = delay;
-});
-
-const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-        const el = entry.target;
-
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.08) {
-            el.classList.add('is-visible');
-
-            clearTimeout(el._hoverResetTimer);
-            el._hoverResetTimer = setTimeout(() => {
-                el.style.setProperty('--reveal-delay', '0ms');
-                if (el.classList.contains('skills-list')) {
-                    el.querySelectorAll('li').forEach((li) => {
-                        li.style.transitionDelay = '0ms';
-                    });
-                }
-            }, 720);
-        } else if (!entry.isIntersecting) {
-            clearTimeout(el._hoverResetTimer);
-            el.classList.remove('is-visible');
-            el.classList.toggle('from-top', entry.boundingClientRect.top < 0);
-
-            el.style.setProperty('--reveal-delay', el.dataset.staggerDelay || '0ms');
-            if (el.classList.contains('skills-list')) {
-                el.querySelectorAll('li').forEach((li) => {
-                    li.style.transitionDelay = li.dataset.staggerDelay || '0ms';
-                });
-            }
-        }
-    });
-}, {
-    threshold: [0, 0.08],
-    rootMargin: '0px 0px -25px 0px'
-});
-
-revealElements.forEach((el) => revealObserver.observe(el));
-
-// =========================================================
-// 8. SCROLL PROGRESS, SCROLL SPY & HERO PARALLAX
-// =========================================================
-const progressBar = document.getElementById('scroll-progress');
-const navItems = document.querySelectorAll('.bottom-nav .nav-item');
-const heroContent = document.querySelector('.hero-content');
-
 let isScrolling = false;
 let lastActiveSectionId = null;
 let lastTopBarScrolled = null;
@@ -1017,10 +783,11 @@ function handleScroll() {
     isScrolling = false;
     const scrollY = window.scrollY;
 
-    invalidateRectsOnScroll();
+    // Reset cached hover rects in O(1) so next mousemove measures fresh bounds
+    interactiveRects = new WeakMap();
 
-    if (typeof window._updateHeroGlowOnScroll === 'function') {
-        window._updateHeroGlowOnScroll(scrollY);
+    if (updateHeroGlowOnScroll) {
+        updateHeroGlowOnScroll(scrollY);
     }
 
     const isTopScrolled = scrollY > 24;
@@ -1029,28 +796,9 @@ function handleScroll() {
         topBar.classList.toggle('is-scrolled', isTopScrolled);
     }
 
-    if (lastProgrammaticY === null || Math.abs(scrollY - lastProgrammaticY) > 2) {
-        targetScroll = scrollY;
-        currentScroll = scrollY;
-        lastProgrammaticY = null;
-    }
-
     if (progressBar && layout.docHeight > 0) {
         const progress = Math.min(scrollY / layout.docHeight, 1);
         progressBar.style.transform = `scale3d(${progress.toFixed(4)}, 1, 1)`;
-    }
-
-    if (heroContent && !reducedMotionQuery.matches) {
-        if (scrollY < layout.winHeight) {
-            const parallaxFactor = layout.winWidth < 768 ? 0.12 : 0.22;
-            const opacity = Math.max(1 - scrollY / (layout.winHeight * 0.75), 0);
-            const translateY = scrollY * parallaxFactor;
-            const scale = Math.max(1 - scrollY / (layout.winHeight * 6), 0.94);
-            heroContent.style.opacity = opacity.toFixed(3);
-            heroContent.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-        } else if (heroContent.style.opacity !== '0') {
-            heroContent.style.opacity = '0';
-        }
     }
 
     let currentSectionId = 'hero';
@@ -1062,7 +810,7 @@ function handleScroll() {
         }
     }
 
-    if (layout.sectionOffsets.length > 0 && layout.winHeight + scrollY >= layout.docHeight + layout.winHeight - 20) {
+    if (layout.sectionOffsets.length > 0 && scrollY >= layout.docHeight - 20) {
         currentSectionId = layout.sectionOffsets[layout.sectionOffsets.length - 1].id;
     }
 
@@ -1090,4 +838,8 @@ function scheduleScrollUpdate() {
 
 window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
 window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+
+// Initial sync
+applyTheme(getCurrentTheme(), false);
+applyLanguage(getCurrentLang());
 handleScroll();

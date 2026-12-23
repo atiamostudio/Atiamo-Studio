@@ -13,9 +13,11 @@
 :root {
     color-scheme: light;
 
+    --font-en: 'Ubuntu', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-fa: 'Vazirmatn', 'Ubuntu', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
     --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
-    --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
 
     /* Unified Soft Lemon Palette */
     --lemon-bg: rgba(254, 240, 138, 0.55);
@@ -197,7 +199,7 @@ html {
 }
 
 body {
-    font-family: 'Ubuntu', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-en);
     background: var(--bg-page);
     color: var(--text-primary);
     line-height: 1.65;
@@ -208,11 +210,10 @@ body {
 
 /* Persian Typography (Vazirmatn via Google Fonts) */
 html[lang="fa"] body {
-    font-family: 'Vazirmatn', 'Ubuntu', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-fa);
     line-height: 1.78;
 }
 
-html[lang="fa"] .brand-logo,
 html[lang="fa"] #hero h1,
 html[lang="fa"] .section-header-box h2 {
     letter-spacing: 0;
@@ -249,7 +250,7 @@ html[dir="rtl"] #scroll-progress {
     transform-origin: right center;
 }
 
-/* GPU-composited breathing ambient aura behind hero */
+/* Subtle static ambient aura behind hero */
 #hero::before {
     content: "";
     position: absolute;
@@ -266,22 +267,9 @@ html[dir="rtl"] #scroll-progress {
     );
     pointer-events: none;
     z-index: 0;
-    will-change: transform, opacity;
-    animation: ambientBreathe 8s ease-in-out infinite alternate;
 }
 
-@keyframes ambientBreathe {
-    0% {
-        transform: translate3d(-50%, -50%, 0) scale(0.94);
-        opacity: 0.65;
-    }
-    100% {
-        transform: translate3d(-50%, -50%, 0) scale(1.08);
-        opacity: 1;
-    }
-}
-
-/* Pre-rasterized GPU layer translated with translate3d (zero gradient repaint) */
+/* Pre-rasterized GPU layer translated with translate3d (mouse spotlight) */
 #cursor-glow {
     position: absolute;
     top: 0;
@@ -309,7 +297,7 @@ html[dir="rtl"] #scroll-progress {
 }
 
 /* =========================================================
-   3. BUTTONS & INTERACTIVE CONTROLS (WITH MAGNETIC & SHEEN)
+   3. BUTTONS & INTERACTIVE CONTROLS (MAGNETIC & SHEEN)
    ========================================================= */
 .btn-outline {
     position: relative;
@@ -336,10 +324,9 @@ html[dir="rtl"] #scroll-progress {
         box-shadow 0.3s var(--ease-smooth),
         transform 0.28s var(--ease-smooth),
         color 0.28s var(--ease-smooth);
-    will-change: transform;
 }
 
-/* GPU-composited light sweep across button */
+/* Light sweep across button on hover */
 .btn-outline::after {
     content: "";
     position: absolute;
@@ -356,7 +343,6 @@ html[dir="rtl"] #scroll-progress {
     transform: translate3d(-165%, 0, 0) skewX(-20deg);
     transition: transform 0.65s var(--ease-smooth);
     pointer-events: none;
-    will-change: transform;
 }
 
 .btn-outline:active {
@@ -398,12 +384,10 @@ html[dir="rtl"] .btn-arrow {
     transform: rotate(180deg);
 }
 
-/* Smooth Morphing Copy Email Button (Pure Transform + Opacity) */
+/* Morphing Copy Email Button */
 .copy-btn {
     display: inline-grid;
     place-items: center;
-    overflow: hidden;
-    position: relative;
 }
 
 .copy-label {
@@ -416,7 +400,6 @@ html[dir="rtl"] .btn-arrow {
     transition:
         opacity 0.32s var(--ease-smooth),
         transform 0.42s var(--ease-spring);
-    will-change: transform, opacity;
 }
 
 .default-label {
@@ -472,7 +455,6 @@ html[dir="rtl"] .btn-arrow {
     transition:
         background-color 0.35s var(--ease-smooth),
         box-shadow 0.35s var(--ease-smooth);
-    animation: fadeDown 0.75s var(--ease-smooth) both;
 }
 
 .top-bar.is-scrolled {
@@ -505,10 +487,9 @@ html[dir="rtl"] .btn-arrow {
         border-color 0.3s var(--ease-smooth),
         transform 0.28s var(--ease-smooth),
         box-shadow 0.3s var(--ease-smooth);
-    will-change: transform;
 }
 
-/* Interactive ON/OFF Language Toggle Switch (EN / FA) */
+/* Interactive Language Toggle Switch (EN / FA) */
 .lang-toggle {
     --sw-w: 76px;
     --sw-h: 36px;
@@ -535,7 +516,6 @@ html[dir="rtl"] .btn-arrow {
         border-color 0.38s var(--ease-smooth),
         transform 0.28s var(--ease-smooth),
         box-shadow 0.38s var(--ease-smooth);
-    will-change: transform;
 }
 
 html[lang="fa"] .lang-toggle,
@@ -579,7 +559,6 @@ html[lang="fa"] .lang-toggle,
     letter-spacing: 0.03em;
 }
 
-/* Dim the inactive background label slightly for clear depth */
 html:not([lang="fa"]) .lang-opt-en,
 html[lang="fa"] .lang-opt-fa {
     opacity: 0.35;
@@ -607,7 +586,6 @@ html[lang="fa"] .lang-opt-fa {
         background-color 0.35s var(--ease-smooth),
         border-color 0.35s var(--ease-smooth),
         box-shadow 0.35s var(--ease-smooth);
-    will-change: transform;
 }
 
 html[data-theme="dark"] .lang-switch-thumb {
@@ -616,7 +594,6 @@ html[data-theme="dark"] .lang-switch-thumb {
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
 }
 
-/* Active (ON / Persian) Knob State */
 html[lang="fa"] .lang-switch-thumb,
 .lang-toggle.is-fa .lang-switch-thumb {
     transform: translate3d(var(--thumb-travel), 0, 0) scale(1);
@@ -637,7 +614,6 @@ html[data-theme="dark"] .lang-toggle.is-fa .lang-switch-thumb {
         0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
-/* Tactile Jelly Stretch on Press */
 .lang-toggle:active .lang-switch-thumb {
     transform: translate3d(0, 0, 0) scaleX(1.15) scaleY(0.92);
     transition-duration: 0.14s;
@@ -649,7 +625,6 @@ html[lang="fa"] .lang-toggle:active .lang-switch-thumb,
     transition-duration: 0.14s;
 }
 
-/* Morphing Labels Inside Thumb */
 .thumb-text {
     grid-area: 1 / 1;
     display: inline-flex;
@@ -715,7 +690,6 @@ html[lang="fa"] .thumb-fa,
         color 0.3s var(--ease-smooth),
         transform 0.28s var(--ease-smooth),
         box-shadow 0.3s var(--ease-smooth);
-    will-change: transform;
 }
 
 /* Glassmorphic Header Control Tooltips (Language & Theme Toggles) */
@@ -734,7 +708,7 @@ html[lang="fa"] .thumb-fa,
         inset 0 1px 0 var(--highlight-tooltip),
         var(--shadow-tooltip);
     color: var(--text-primary);
-    font-family: 'Ubuntu', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-en);
     font-size: 0.76rem;
     font-weight: 600;
     line-height: 1.35;
@@ -752,11 +726,10 @@ html[lang="fa"] .thumb-fa,
         background-color 0.3s var(--ease-smooth),
         border-color 0.3s var(--ease-smooth),
         color 0.3s var(--ease-smooth);
-    will-change: transform, opacity;
 }
 
 .control-tooltip[dir="rtl"] {
-    font-family: 'Vazirmatn', 'Ubuntu', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-fa);
 }
 
 .control-tooltip::before {
@@ -838,14 +811,7 @@ html[data-theme="dark"] .icon-sun {
     height: 8px;
     border-radius: 50%;
     background-color: #22c55e;
-    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
-    animation: pulseDot 2.2s infinite;
-}
-
-@keyframes pulseDot {
-    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
-    70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
 }
 
 .brand-logo {
@@ -898,7 +864,6 @@ html[data-theme="dark"] .brand-logo-img.logo-dark {
     padding-left: max(var(--gutter), calc((100vw - var(--container-max)) / 2), var(--safe-left));
     padding-right: max(var(--gutter), calc((100vw - var(--container-max)) / 2), var(--safe-right));
     transform: translate3d(0, 0, 0);
-    animation: fadeUpNav 0.75s var(--ease-smooth) 0.1s both;
 }
 
 .nav-sliding-pill {
@@ -1010,7 +975,6 @@ html[dir="rtl"] .nav-item.active h3 .nav-arrow {
     align-items: center;
     max-width: 680px;
     width: 100%;
-    will-change: transform, opacity;
 }
 
 #hero h1 {
@@ -1031,56 +995,9 @@ html[dir="rtl"] .nav-item.active h3 .nav-arrow {
     margin-bottom: clamp(1.5rem, 3vw, 2.1rem);
 }
 
-/* GPU-only entrance (no expensive filter: blur animation) */
-.hero-anim {
-    opacity: 0;
-    transform: translate3d(0, 24px, 0) scale(0.985);
-    animation: heroReveal 0.85s var(--ease-smooth) forwards;
-    will-change: transform, opacity;
-}
-
-.hero-anim:nth-child(1) { animation-delay: 0.06s; }
-.hero-anim:nth-child(2) { animation-delay: 0.18s; }
-.hero-anim:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes heroReveal {
-    to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-    }
-}
-
-@keyframes fadeDown {
-    from { opacity: 0; transform: translate3d(0, -14px, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes fadeUpNav {
-    from { opacity: 0; transform: translate3d(0, 20px, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
 /* =========================================================
    6. CONTENT SECTIONS & FRAMED SECTION HEADERS
    ========================================================= */
-.reveal {
-    opacity: 0;
-    transform: translate3d(0, 24px, 0) scale(0.988);
-    transition:
-        opacity 0.65s var(--ease-smooth),
-        transform 0.65s var(--ease-smooth);
-    transition-delay: var(--reveal-delay, 0ms);
-}
-
-.reveal.from-top {
-    transform: translate3d(0, -24px, 0) scale(0.988);
-}
-
-.reveal.is-visible {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-}
-
 section:not(#hero) {
     max-width: var(--container-max);
     margin: 0 auto;
@@ -1131,7 +1048,7 @@ html[dir="rtl"] .section-header-box {
 .section-header-box h2 {
     margin-bottom: 0;
     font-size: clamp(1.35rem, 2.8vw, 1.75rem);
-    font-weight: 750;
+    font-weight: 700;
     color: var(--text-primary);
     letter-spacing: -0.02em;
     line-height: 1.2;
@@ -1187,7 +1104,6 @@ html[dir="rtl"] .section-header-box {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    margin-bottom: 0;
 }
 
 .work-card-top {
@@ -1313,7 +1229,6 @@ html[dir="rtl"] .section-header-box {
     z-index: 1;
     transform: translate3d(0, 0, 0) scale(1);
     transition: transform 0.65s var(--ease-smooth);
-    will-change: transform;
 }
 
 .work-subject {
@@ -1335,9 +1250,8 @@ html[dir="rtl"] .section-header-box {
         transform 0.35s var(--ease-spring);
 }
 
-/* Card Surface with GPU 3D Tilt & Pre-Rasterized Spotlight */
-article,
-article.reveal {
+/* Card Surface with GPU 3D Tilt & Mouse Spotlight */
+article {
     position: relative;
     overflow: hidden;
     min-width: 0;
@@ -1346,15 +1260,13 @@ article.reveal {
     border-radius: 14px;
     padding: clamp(1.35rem, 2.8vw, 2rem);
     transition:
-        opacity 0.65s var(--ease-smooth),
         transform 0.38s var(--ease-smooth),
         background-color 0.4s var(--ease-smooth),
         border-color 0.4s var(--ease-smooth),
         box-shadow 0.4s var(--ease-smooth);
-    transition-delay: var(--reveal-delay, 0ms);
 }
 
-/* GPU-composited spotlight layer (translated via translate3d, zero repaint) */
+/* Mouse-following spotlight layer inside card */
 article::before {
     content: "";
     position: absolute;
@@ -1391,7 +1303,6 @@ article h3 {
 article p {
     color: var(--text-secondary);
     font-size: clamp(0.92rem, 1.5vw, 0.98rem);
-    margin-bottom: 0;
     overflow-wrap: break-word;
     transition: color 0.3s var(--ease-smooth);
 }
@@ -1477,23 +1388,11 @@ html[dir="rtl"] .service-deliverables {
     border-radius: 999px;
     font-size: clamp(0.82rem, 1.4vw, 0.9rem);
     font-weight: 500;
-    opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.95);
     transition:
-        opacity 0.5s var(--ease-smooth),
-        transform 0.5s var(--ease-spring),
+        transform 0.35s var(--ease-spring),
         background-color 0.3s var(--ease-smooth),
         border-color 0.3s var(--ease-smooth),
         box-shadow 0.3s var(--ease-smooth);
-}
-
-.skills-list.from-top li {
-    transform: translate3d(0, -12px, 0) scale(0.95);
-}
-
-.skills-list.is-visible li {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
 }
 
 .email-box {
@@ -1641,7 +1540,7 @@ footer {
         opacity: 1;
     }
 
-    article.is-visible:hover {
+    article:hover {
         transform: perspective(1000px)
                    rotateX(var(--tilt-x, 0deg))
                    rotateY(var(--tilt-y, 0deg))
@@ -1666,7 +1565,6 @@ footer {
         transform: translate3d(0, -2px, 0);
     }
 
-    .service-card:hover .deliverables-tags li:nth-child(1) { transition-delay: 0ms; }
     .service-card:hover .deliverables-tags li:nth-child(2) { transition-delay: 30ms; }
     .service-card:hover .deliverables-tags li:nth-child(3) { transition-delay: 60ms; }
     .service-card:hover .deliverables-tags li:nth-child(4) { transition-delay: 90ms; }
@@ -1976,9 +1874,5 @@ footer {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
-    }
-    .reveal, .hero-anim, .skills-list li {
-        opacity: 1 !important;
-        transform: none !important;
     }
 }
