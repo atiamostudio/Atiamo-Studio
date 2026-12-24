@@ -502,14 +502,23 @@ function syncLayoutMetrics() {
     }
 }
 
+let layoutTimer;
+function queueLayoutSync() {
+    clearTimeout(layoutTimer);
+    layoutTimer = setTimeout(() => {
+        syncLayoutMetrics();
+        scheduleScrollUpdate();
+    }, 150);
+}
+
 if ('ResizeObserver' in window) {
-    const layoutObserver = new ResizeObserver(syncLayoutMetrics);
+    const layoutObserver = new ResizeObserver(queueLayoutSync);
     if (topBar) layoutObserver.observe(topBar);
     if (bottomNav) layoutObserver.observe(bottomNav);
     if (document.body) layoutObserver.observe(document.body);
 }
 
-window.addEventListener('resize', syncLayoutMetrics, { passive: true });
+window.addEventListener('resize', queueLayoutSync, { passive: true });
 window.addEventListener('orientationchange', () => setTimeout(syncLayoutMetrics, 120), { passive: true });
 window.addEventListener('load', syncLayoutMetrics, { passive: true });
 
@@ -854,9 +863,9 @@ handleScroll();
   const EASE = 'cubic-bezier(.16, 1, .3, 1)';
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const play = (el, from, delay = 0, duration = 900) =>
-    el.animate([from, { opacity: 1, translate: '0 0', scale: '1', filter: 'blur(0px)' }],
+    el.animate([from, { opacity: 1, translate: '0 0', scale: '1' }],
       { duration, delay, easing: EASE, fill: 'backwards' });
-  const rise = { opacity: 0, translate: '0 28px', filter: 'blur(6px)' };
+  const rise = { opacity: 0, translate: '0 28px' };
 
   // Headings: reveal word by word (words stay whole, so Persian letters stay joined)
   function words(el, delay = 0) {
@@ -878,7 +887,7 @@ handleScroll();
       node.replaceWith(frag);
     });
     const runs = spans.map((s, i) =>
-      play(s, { opacity: 0, translate: '0 .55em', filter: 'blur(8px)' }, delay + i * 70, 1000));
+      play(s, { opacity: 0, translate: '0 .55em' }, delay + i * 70, 1000));
     // Put the original markup back, unless a language switch already replaced it
     Promise.all(runs.map((a) => a.finished)).then(() => {
       if (spans[0] && el.contains(spans[0])) el.innerHTML = original;
@@ -908,9 +917,8 @@ handleScroll();
       $$('h2', target).forEach((h) => words(h, delay + 150));
       $$('.deliverables-tags li, .skills-list li', target).forEach((li, i) =>
         play(li, { opacity: 0, translate: '0 12px', scale: '.9' }, delay + 250 + i * 60, 700));
-      $$('.work-image', target).forEach((img) =>
-        img.animate([{ clipPath: 'inset(0 0 100% 0 round 10px)' }, { clipPath: 'inset(0 0 0 0 round 10px)' }],
-          { duration: 1200, delay: delay + 150, easing: EASE, fill: 'backwards' }));
+      $$('.work-image img', target).forEach((img) =>
+        play(img, { opacity: 0, scale: '1.08' }, delay + 150, 900));
     });
   }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
@@ -929,7 +937,7 @@ handleScroll();
   // Language switch: soft cross-fade of the translated text
   new MutationObserver(() => {
     $$('[data-i18n], [data-i18n-html]').forEach((el) =>
-      el.animate([{ opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)' }],
-        { duration: 500, easing: 'ease-out' }));
+      el.animate([{ opacity: 0 }, { opacity: 1 }],
+        { duration: 350, easing: 'ease-out' }));
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();

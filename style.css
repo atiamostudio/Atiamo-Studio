@@ -289,7 +289,6 @@ html[dir="rtl"] #scroll-progress {
     );
     transform: translate3d(calc(var(--x, 50vw) - 325px), calc(var(--y, 45vh) - 325px), 0);
     transition: opacity 0.55s var(--ease-smooth);
-    will-change: transform, opacity;
 }
 
 #cursor-glow.is-active {
@@ -891,7 +890,6 @@ html[data-theme="dark"] .brand-logo-img.logo-dark {
         width 0.55s var(--ease-spring),
         height 0.55s var(--ease-spring),
         opacity 0.3s var(--ease-smooth);
-    will-change: transform, width, height;
 }
 
 .nav-item {
@@ -1293,7 +1291,6 @@ article::before {
     opacity: 0;
     transform: translate3d(calc(var(--card-x, -500px) - 240px), calc(var(--card-y, -500px) - 240px), 0);
     transition: opacity 0.35s var(--ease-smooth);
-    will-change: transform, opacity;
 }
 
 article > * {
@@ -1990,4 +1987,24 @@ footer {
     translate: -100% 0;
   }
   .work-card:hover .work-image::after { translate: 100% 0; transition: translate .9s cubic-bezier(.16,1,.3,1); }
+}
+
+/* =========================================================
+   Performance: touch devices and small screens
+   ========================================================= */
+@media (hover: none), (max-width: 768px) {
+    /* live blur is redrawn on every scrolled frame */
+    .top-bar, .top-bar.is-scrolled, .bottom-nav {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background-color: rgba(255, 255, 255, 0.97);
+    }
+    html[data-theme="dark"] .top-bar,
+    html[data-theme="dark"] .bottom-nav { background-color: rgba(15, 15, 18, 0.97); }
+
+    /* mouse-only effects */
+    #cursor-glow, article::before, .work-image::after, .btn-outline::after { display: none; }
+
+    /* open the case study without re-laying out the page on every frame */
+    .case-dropdown { transition: opacity 0.3s var(--ease-smooth); }
 }
