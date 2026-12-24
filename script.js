@@ -843,3 +843,93 @@ window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
 applyTheme(getCurrentTheme(), false);
 applyLanguage(getCurrentLang());
 handleScroll();
+
+
+/* Atiamo motion layer. Uses the Web Animations API with translate/scale,
+   so it never collides with the existing tilt and magnetic transforms. */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+
+  const EASE = 'cubic-bezier(.16, 1, .3, 1)';
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const play = (el, from, delay = 0, duration = 900) =>
+    el.animate([from, { opacity: 1, translate: '0 0', scale: '1', filter: 'blur(0px)' }],
+      { duration, delay, easing: EASE, fill: 'backwards' });
+  const rise = { opacity: 0, translate: '0 28px', filter: 'blur(6px)' };
+
+  // Headings: reveal word by word (words stay whole, so Persian letters stay joined)
+  function words(el, delay = 0) {
+    const original = el.innerHTML;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const spans = [];
+    nodes.forEach((node) => {
+      const frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach((part) => {
+        if (!part.trim()) return frag.append(part);
+        const span = document.createElement('span');
+        span.className = 'ax-word';
+        span.textContent = part;
+        spans.push(span);
+        frag.append(span);
+      });
+      node.replaceWith(frag);
+    });
+    const runs = spans.map((s, i) =>
+      play(s, { opacity: 0, translate: '0 .55em', filter: 'blur(8px)' }, delay + i * 70, 1000));
+    // Put the original markup back, unless a language switch already replaced it
+    Promise.all(runs.map((a) => a.finished)).then(() => {
+      if (spans[0] && el.contains(spans[0])) el.innerHTML = original;
+    }).catch(() => {});
+  }
+
+  // Page load: header, hero and bottom navigation
+  const h1 = document.querySelector('#hero h1');
+  if (h1) words(h1, 150);
+  $$('.hero-content > :not(h1)').forEach((el, i) => play(el, rise, 450 + i * 130));
+  $$('.top-bar > *').forEach((el, i) => play(el, { opacity: 0, translate: '0 -16px' }, 100 + i * 90));
+  $$('.bottom-nav .nav-item').forEach((el, i) => play(el, { opacity: 0, translate: '0 14px' }, 500 + i * 70, 700));
+
+  // Scroll reveals
+  const targets = $$('section:not(#hero) .section-header-box, .service-card, .work-card, section:not(#hero) article:not(.service-card):not(.work-card), .skills-list, .email-box');
+  // Skip anything nested inside another target, so it does not animate twice
+  const list = targets.filter((el) => !targets.some((other) => other !== el && other.contains(el)));
+
+  const observer = new IntersectionObserver((entries) => {
+    let order = 0;
+    entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      observer.unobserve(target);
+      const delay = order++ * 120;
+      target.classList.remove('ax-wait');
+      play(target, { ...rise, scale: '.97' }, delay, 1000);
+      $$('h2', target).forEach((h) => words(h, delay + 150));
+      $$('.deliverables-tags li, .skills-list li', target).forEach((li, i) =>
+        play(li, { opacity: 0, translate: '0 12px', scale: '.9' }, delay + 250 + i * 60, 700));
+      $$('.work-image', target).forEach((img) =>
+        img.animate([{ clipPath: 'inset(0 0 100% 0 round 10px)' }, { clipPath: 'inset(0 0 0 0 round 10px)' }],
+          { duration: 1200, delay: delay + 150, easing: EASE, fill: 'backwards' }));
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  list.forEach((el) => { el.classList.add('ax-wait'); observer.observe(el); });
+
+  // Case study opens: content blocks arrive one after another
+  $$('.case-toggle-btn').forEach((btn) => btn.addEventListener('click', () => {
+    requestAnimationFrame(() => {
+      if (btn.getAttribute('aria-expanded') !== 'true') return;
+      const panel = document.getElementById(btn.getAttribute('aria-controls'));
+      if (panel) $$('.case-content > *', panel).forEach((el, i) =>
+        play(el, { opacity: 0, translate: '0 16px' }, 100 + i * 90, 700));
+    });
+  }));
+
+  // Language switch: soft cross-fade of the translated text
+  new MutationObserver(() => {
+    $$('[data-i18n], [data-i18n-html]').forEach((el) =>
+      el.animate([{ opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)' }],
+        { duration: 500, easing: 'ease-out' }));
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+})();
